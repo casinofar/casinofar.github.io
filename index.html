@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>CASINO SITE'S</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+        background: #ffffff;
+        color: #1a1a2e;
+        -webkit-text-size-adjust: 100%;
+      }
+      .site-header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        background: #ffffff;
+        padding: 10px 12px 10px;
+      }
+      .header-inner {
+        max-width: 520px;
+        margin: 0 auto;
+      }
+      .banner {
+        background: linear-gradient(180deg, #0a2a8f 0%, #06206e 55%, #04164d 100%);
+        border: 2px solid #2f6bff;
+        border-radius: 14px;
+        padding: 18px 14px 16px;
+        text-align: center;
+        box-shadow: 0 6px 18px rgba(4, 22, 77, 0.35);
+      }
+      .banner h1 {
+        margin: 0;
+        font-size: 30px;
+        line-height: 1.15;
+        font-weight: 800;
+        letter-spacing: 2px;
+        color: #ffffff;
+        text-shadow: 0 0 14px rgba(255, 140, 0, 0.85), 0 0 34px rgba(255, 90, 0, 0.45);
+      }
+      .banner p {
+        margin: 7px 0 0;
+        font-size: 14.5px;
+        line-height: 1.35;
+        color: #cfe0ff;
+      }
+      .search-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 10px;
+      }
+      .search-field {
+        flex: 1;
+        min-width: 0;
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+      .search-field input {
+        flex: 1;
+        min-width: 0;
+        width: 100%;
+        height: 48px;
+        padding: 0 42px 0 16px;
+        font-size: 16px;
+        font-family: inherit;
+        color: #1a1a2e;
+        background: #ffffff;
+        border: 2.5px solid #c8102e;
+        border-radius: 999px;
+        outline: none;
+        -webkit-appearance: none;
+        appearance: none;
+      }
+      .search-field input:focus {
+        border-color: #8b0000;
+        box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.15);
+      }
+      .search-field input::placeholder { color: #8a8a96; }
+      .clear-btn {
+        position: absolute;
+        right: 6px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 36px;
+        height: 36px;
+        min-height: 36px;
+        border: none;
+        border-radius: 50%;
+        background: #ececf1;
+        color: #55555f;
+        font-size: 16px;
+        line-height: 1;
+        cursor: pointer;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+      }
+      .clear-btn.visible { display: flex; }
+      .search-btn {
+        flex: 0 0 auto;
+        width: 48px;
+        height: 48px;
+        min-height: 48px;
+        border: none;
+        border-radius: 50%;
+        background: #e8112d;
+        color: #ffffff;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        box-shadow: 0 3px 10px rgba(232, 17, 45, 0.45);
+      }
+      .search-btn:active { background: #b30d22; }
+      .search-btn svg { display: block; }
+      main {
+        max-width: 520px;
+        margin: 0 auto;
+        padding: 0 12px 40px;
+        padding-top: 218px;
+      }
+      .link-list {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .link-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 62px;
+        padding: 14px 16px;
+        background: radial-gradient(ellipse at center, #0a63ff 0%, #0847c4 45%, #001a5e 100%);
+        border: 3.5px solid #8b0000;
+        border-radius: 12px;
+        box-shadow: 0 0 16px rgba(255, 30, 30, 0.55), 0 4px 10px rgba(0, 26, 94, 0.35);
+        color: #ffffff;
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: 0.6px;
+        text-align: center;
+        text-decoration: none;
+        word-break: break-word;
+        cursor: pointer;
+      }
+      .link-btn:active { filter: brightness(1.15); }
+      .link-btn.hidden { display: none; }
+      .status-msg {
+        text-align: center;
+        font-size: 16px;
+        color: #55555f;
+        padding: 28px 10px;
+        margin: 0;
+      }
+      .status-msg.hidden { display: none; }
+      .retry-btn {
+        display: none;
+        margin: 4px auto 0;
+        min-height: 44px;
+        padding: 10px 22px;
+        font-size: 15px;
+        font-weight: 700;
+        font-family: inherit;
+        color: #ffffff;
+        background: #c8102e;
+        border: none;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+      .retry-btn.visible { display: block; }
+      @media (max-width: 360px) {
+        .banner h1 { font-size: 25px; letter-spacing: 1.2px; }
+        .banner p { font-size: 13.5px; }
+        .link-btn { font-size: 18px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header" id="siteHeader">
+      <div class="header-inner">
+        <div class="banner">
+          <h1>CASINO SITE'S</h1>
+          <p>All Your Favourite Betting Sites in One Place</p>
+        </div>
+        <div class="search-row">
+          <div class="search-field">
+            <input type="text" inputmode="search" id="searchInput" placeholder="Search links..." autocomplete="off" aria-label="Search links" />
+            <button type="button" class="clear-btn" id="clearBtn" aria-label="Clear search">&#10005;</button>
+          </div>
+          <button type="button" class="search-btn" id="searchBtn" aria-label="Search">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="6.5" stroke="#ffffff" stroke-width="2.6"/>
+              <line x1="15.3" y1="15.3" x2="21" y2="21" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main id="mainContent">
+      <p class="status-msg" id="statusMsg">Loading links...</p>
+      <button type="button" class="retry-btn" id="retryBtn">Tap to retry</button>
+      <div class="link-list" id="linkList"></div>
+      <p class="status-msg hidden" id="noResultsMsg">No results found</p>
+    </main>
+    <script>
+      (function () {
+        var BACKEND = "https://script.google.com/macros/s/AKfycbxYgatbHMo0YYZVzOZEvz7sHTqknCKw9k9rp-O3x5YxOiCSmmTjpZZmsacgGo1NDN8H/exec";
+        var header = document.getElementById("siteHeader");
+        var main = document.getElementById("mainContent");
+        var listEl = document.getElementById("linkList");
+        var statusMsg = document.getElementById("statusMsg");
+        var noResultsMsg = document.getElementById("noResultsMsg");
+        var retryBtn = document.getElementById("retryBtn");
+        var searchInput = document.getElementById("searchInput");
+        var clearBtn = document.getElementById("clearBtn");
+        var searchBtn = document.getElementById("searchBtn");
+        var allLinks = [];
+        var loaded = false;
+        function fitHeader() {
+          main.style.paddingTop = (header.offsetHeight + 8) + "px";
+        }
+        fitHeader();
+        window.addEventListener("resize", fitHeader);
+        window.addEventListener("orientationchange", fitHeader);
+        function renderLinks(links) {
+          loaded = true;
+          allLinks = Array.isArray(links) ? links : [];
+          listEl.innerHTML = "";
+          retryBtn.className = "retry-btn";
+          if (allLinks.length === 0) {
+            statusMsg.textContent = "No links yet.";
+            statusMsg.className = "status-msg";
+            noResultsMsg.className = "status-msg hidden";
+            return;
+          }
+          statusMsg.className = "status-msg hidden";
+          for (var i = 0; i < allLinks.length; i++) {
+            var item = allLinks[i];
+            if (!item || !item.url) continue;
+            var a = document.createElement("a");
+            a.className = "link-btn";
+            a.href = item.url;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.textContent = item.name || item.url;
+            a.setAttribute("data-name", (item.name || "").toLowerCase());
+            listEl.appendChild(a);
+          }
+          applyFilter();
+          fitHeader();
+        }
+        function applyFilter() {
+          var q = searchInput.value.trim().toLowerCase();
+          clearBtn.className = "clear-btn" + (q ? " visible" : "");
+          if (!loaded || allLinks.length === 0) return;
+          var buttons = listEl.children;
+          var visible = 0;
+          for (var i = 0; i < buttons.length; i++) {
+            var match = !q || buttons[i].getAttribute("data-name").indexOf(q) !== -1;
+            buttons[i].className = "link-btn" + (match ? "" : " hidden");
+            if (match) visible++;
+          }
+          noResultsMsg.className = "status-msg" + (visible === 0 ? "" : " hidden");
+        }
+        searchInput.addEventListener("input", applyFilter);
+        searchInput.addEventListener("keyup", applyFilter);
+        clearBtn.addEventListener("click", function () {
+          searchInput.value = "";
+          applyFilter();
+          searchInput.focus();
+        });
+        searchBtn.addEventListener("click", function () {
+          applyFilter();
+          searchInput.focus();
+        });
+        var loadTimer = null;
+        var jsonpDone = false;
+        function loadError() {
+          if (loaded) return;
+          statusMsg.textContent = "Could not load links. Check your internet and try again.";
+          statusMsg.className = "status-msg";
+          retryBtn.className = "retry-btn visible";
+        }
+        function loadViaFetch() {
+          if (loaded || !window.fetch) { if (!loaded) loadError(); return; }
+          fetch(BACKEND + "?t=" + Date.now())
+            .then(function (r) { return r.json(); })
+            .then(function (data) { if (!loaded) renderLinks(data); })
+            .catch(function () { loadError(); });
+        }
+        function loadLinks() {
+          loaded = false;
+          jsonpDone = false;
+          statusMsg.textContent = "Loading links...";
+          statusMsg.className = "status-msg";
+          retryBtn.className = "retry-btn";
+          window.renderLinks = function (data) {
+            jsonpDone = true;
+            if (loadTimer) { clearTimeout(loadTimer); loadTimer = null; }
+            renderLinks(data);
+          };
+          var script = document.createElement("script");
+          script.src = BACKEND + "?callback=renderLinks&t=" + Date.now();
+          script.onerror = function () { loadViaFetch(); };
+          document.body.appendChild(script);
+          loadTimer = setTimeout(function () {
+            if (!jsonpDone && !loaded) loadViaFetch();
+          }, 8000);
+        }
+        retryBtn.addEventListener("click", loadLinks);
+        loadLinks();
+      })();
+    </script>
+  </body>
+</html>
