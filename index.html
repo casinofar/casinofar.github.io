@@ -192,8 +192,8 @@
     <header class="site-header" id="siteHeader">
       <div class="header-inner">
         <div class="banner">
-          <h1>CASINO SITE'S</h1>
-          <p>All Your Favourite Betting Sites in One Place</p>
+          <h1 id="siteTitle">CASINO SITE'S</h1>
+          <p id="siteTagline">All Your Favourite Betting Sites in One Place</p>
         </div>
         <div class="search-row">
           <div class="search-field">
@@ -320,7 +320,7 @@
             if (!jsonpDone && !loaded) loadViaFetch();
           }, 8000);
         }
-        retryBtn.addEventListener("click", loadLinks);
+        window.applyConfig = function (cfg) {   if (!cfg) return;   if (cfg.title) {     var titleEl = document.getElementById("siteTitle");     if (titleEl) titleEl.textContent = cfg.title;     document.title = cfg.title;   }   if (cfg.tagline) {     var taglineEl = document.getElementById("siteTagline");     if (taglineEl) taglineEl.textContent = cfg.tagline;   }   if (cfg.bg && /^#[0-9a-fA-F]{6}$/.test(cfg.bg)) {     document.body.style.background = cfg.bg;     var siteHeader = document.querySelector(".site-header");     if (siteHeader) siteHeader.style.background = cfg.bg;     fitHeader();   } }; (function loadConfig() {   var configScript = document.createElement("script");   configScript.src = BACKEND + "?mode=config&callback=applyConfig&t=" + Date.now();   document.body.appendChild(configScript); })(); retryBtn.addEventListener("click", loadLinks);
         loadLinks();
       })();
     </script>
