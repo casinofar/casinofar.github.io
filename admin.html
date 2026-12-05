@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 20px 12px;
+  background: #f4f6ff;
+  font-family: Arial, sans-serif;
+}
+.submit-box {
+  width: 100%;
+  max-width: 420px;
+  margin: 10px auto;
+  padding: 25px 20px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #101b3c, #243d79, #172454);
+  border: 2px solid #6d72ff;
+  box-shadow: 0 8px 25px rgba(40,50,130,0.25);
+}
+.submit-box h2 {
+  text-align: center;
+  color: #ffffff;
+  font-size: 24px;
+  margin: 0 0 8px;
+  letter-spacing: 1px;
+}
+.subtitle {
+  text-align: center;
+  color: #b8caff;
+  font-size: 13px;
+  margin-bottom: 22px;
+}
+.input-group { margin-bottom: 16px; }
+.input-group label {
+  display: block;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+.input-group input {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border: 2px solid #718bff;
+  border-radius: 9px;
+  outline: none;
+  background: #ffffff;
+  color: #222;
+  font-size: 15px;
+}
+.input-group input:focus {
+  border-color: #a99aff;
+  box-shadow: 0 0 8px #8b80ff;
+}
+.send-btn {
+  display: block;
+  width: 65%;
+  height: 48px;
+  margin: 22px auto 5px;
+  border: 2px solid #b9aaff;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #5145e5, #8870ff, #5145e5);
+  color: white;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.msg {
+  text-align: center;
+  font-size: 14px;
+  margin-top: 14px;
+  min-height: 18px;
+  color: #b8caff;
+}
+.dup-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 10, 30, 0.55);
+  z-index: 50;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.dup-card {
+  width: 100%;
+  max-width: 340px;
+  background: linear-gradient(145deg, #101b3c, #243d79, #172454);
+  border: 2px solid #ffb020;
+  border-radius: 16px;
+  padding: 24px 20px;
+  text-align: center;
+  box-shadow: 0 12px 35px rgba(0,0,0,0.45);
+}
+.dup-card .dup-icon { font-size: 40px; margin-bottom: 8px; }
+.dup-card h3 { color: #ffffff; margin: 0 0 8px; font-size: 20px; }
+.dup-card p { color: #b8caff; font-size: 14px; margin: 0 0 18px; }
+.dup-ok {
+  width: 60%;
+  height: 44px;
+  border: 2px solid #b9aaff;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #5145e5, #8870ff, #5145e5);
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+<div class="submit-box">
+  <h2>SUBMIT YOUR LINK</h2>
+  <div class="subtitle">Enter your details below</div>
+  <form id="adminForm">
+    <div class="input-group">
+      <label>Name</label>
+      <input type="text" id="nameField" placeholder="Enter your name..." required>
+    </div>
+    <div class="input-group">
+      <label>Link</label>
+      <input type="url" id="linkField" placeholder="Paste your link..." required>
+    </div>
+    <div class="input-group">
+      <label>Password</label>
+      <input type="password" id="passField" placeholder="Enter admin password" required>
+    </div>
+    <button type="submit" class="send-btn" id="sendBtn">SEND</button>
+    <div class="msg" id="msg"></div>
+  </form>
+</div>
+<div class="dup-overlay" id="dupOverlay">
+  <div class="dup-card">
+    <div class="dup-icon">⚠️</div>
+    <h3>Link already added</h3>
+    <p>This link is already on the server, so it was not sent again.</p>
+    <button type="button" class="dup-ok" id="dupOk">OK</button>
+  </div>
+</div>
+<script>
+var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxYgatbHMo0YYZVzOZEvz7sHTqknCKw9k9rp-O3x5YxOiCSmmTjpZZmsacgGo1NDN8H/exec";
+var form = document.getElementById("adminForm");
+var msg = document.getElementById("msg");
+var sendBtn = document.getElementById("sendBtn");
+
+function checkAdded(name, url, done) {
+  fetch(SCRIPT_URL)
+    .then(function(r) { return r.json(); })
+    .then(function(list) {
+      var found = false;
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].name === name && list[i].url === url) { found = true; break; }
+      }
+      done(found);
+    })
+    .catch(function() { done(false); });
+}
+
+function normUrl(u) {
+  return String(u || "")
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, "")
+    .replace(/^www\./, "")
+    .replace(/\/+$/, "");
+}
+
+function checkDuplicate(url, done) {
+  fetch(SCRIPT_URL)
+    .then(function(r) { return r.json(); })
+    .then(function(list) {
+      var target = normUrl(url);
+      var found = false;
+      for (var i = 0; i < list.length; i++) {
+        if (normUrl(list[i].url) === target) { found = true; break; }
+      }
+      done(found, true);
+    })
+    .catch(function() { done(false, false); });
+}
+
+var dupOverlay = document.getElementById("dupOverlay");
+document.getElementById("dupOk").addEventListener("click", function() {
+  dupOverlay.style.display = "none";
+});
+
+form.addEventListener("submit", function(e) {
+  e.preventDefault();
+  var name = document.getElementById("nameField").value.trim();
+  var url = document.getElementById("linkField").value.trim();
+  var pass = document.getElementById("passField").value;
+  if (!name) { msg.textContent = "Please enter a name."; return; }
+  if (!url) { msg.textContent = "Please enter a link."; return; }
+  msg.textContent = "Checking...";
+  sendBtn.disabled = true;
+  checkDuplicate(url, function(isDup) {
+    if (isDup) {
+      sendBtn.disabled = false;
+      msg.textContent = "Link already added.";
+      dupOverlay.style.display = "flex";
+      return;
+    }
+    sendLink(name, url, pass);
+  });
+});
+
+function sendLink(name, url, pass) {
+  msg.textContent = "Sending...";
+  var body = new URLSearchParams({ name: name, url: url, password: pass });
+  fetch(SCRIPT_URL, { method: "POST", body: body })
+    .then(function(res) { return res.text(); })
+    .then(function(text) {
+      var t = text.trim();
+      sendBtn.disabled = false;
+      if (t === "Success") {
+        msg.textContent = "Link added successfully!";
+        form.reset();
+      } else if (t.toLowerCase().indexOf("unauthor") >= 0 || t.toLowerCase().indexOf("wrong") >= 0) {
+        msg.textContent = "Wrong password.";
+      } else {
+        msg.textContent = "Failed: " + t;
+      }
+    })
+    .catch(function() {
+      // Response may be unreadable cross-origin; confirm via the list instead.
+      fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", body: body })
+        .then(function() {
+          setTimeout(function() {
+            checkAdded(name, url, function(found) {
+              sendBtn.disabled = false;
+              if (found) {
+                msg.textContent = "Link added successfully!";
+                form.reset();
+              } else {
+                msg.textContent = "Could not add. Check password or internet.";
+              }
+            });
+          }, 1500);
+        })
+        .catch(function() {
+          sendBtn.disabled = false;
+          msg.textContent = "Network error. Please check your internet and try again.";
+        });
+    });
+}
+</script>
+</body>
+</html>
