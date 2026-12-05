@@ -217,10 +217,12 @@ function sendLink(name, url, pass) {
     .then(function(text) {
       var t = text.trim();
       sendBtn.disabled = false;
-      if (t === "Success") {
+      var j = null;
+      try { j = JSON.parse(t); } catch (e) {}
+      if ((j && j.ok) || t === "Success") {
         msg.textContent = "Link added successfully!";
         form.reset();
-      } else if (t.toLowerCase().indexOf("unauthor") >= 0 || t.toLowerCase().indexOf("wrong") >= 0) {
+      } else if ((j && j.error && j.error.toLowerCase().indexOf("wrong") >= 0) || t.toLowerCase().indexOf("unauthor") >= 0 || t.toLowerCase().indexOf("wrong") >= 0) {
         msg.textContent = "Wrong password.";
       } else {
         msg.textContent = "Failed: " + t;
