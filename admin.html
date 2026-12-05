@@ -142,6 +142,14 @@ body {
     <button type="button" class="dup-ok" id="dupOk">OK</button>
   </div>
 </div>
+<div class="dup-overlay" id="okOverlay">
+  <div class="dup-card" style="border-color:#2ecc71">
+    <div class="dup-icon">✅</div>
+    <h3>Link added successfully!</h3>
+    <p>Your link is now live on all sites.</p>
+    <button type="button" class="dup-ok" id="okOk">OK</button>
+  </div>
+</div>
 <script>
 var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxYgatbHMo0YYZVzOZEvz7sHTqknCKw9k9rp-O3x5YxOiCSmmTjpZZmsacgGo1NDN8H/exec";
 var form = document.getElementById("adminForm");
@@ -188,6 +196,14 @@ var dupOverlay = document.getElementById("dupOverlay");
 document.getElementById("dupOk").addEventListener("click", function() {
   dupOverlay.style.display = "none";
 });
+var okOverlay = document.getElementById("okOverlay");
+document.getElementById("okOk").addEventListener("click", function() {
+  okOverlay.style.display = "none";
+});
+function showSuccess() {
+  msg.textContent = "Link added successfully!";
+  okOverlay.style.display = "flex";
+}
 
 form.addEventListener("submit", function(e) {
   e.preventDefault();
@@ -220,7 +236,7 @@ function sendLink(name, url, pass) {
       var j = null;
       try { j = JSON.parse(t); } catch (e) {}
       if ((j && j.ok) || t === "Success") {
-        msg.textContent = "Link added successfully!";
+        showSuccess();
         form.reset();
       } else if ((j && j.error && j.error.toLowerCase().indexOf("wrong") >= 0) || t.toLowerCase().indexOf("unauthor") >= 0 || t.toLowerCase().indexOf("wrong") >= 0) {
         msg.textContent = "Wrong password.";
@@ -236,7 +252,7 @@ function sendLink(name, url, pass) {
             checkAdded(name, url, function(found) {
               sendBtn.disabled = false;
               if (found) {
-                msg.textContent = "Link added successfully!";
+                showSuccess();
                 form.reset();
               } else {
                 msg.textContent = "Could not add. Check password or internet.";
