@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light" />
     <meta name="google-site-verification" content="ZSBcEw8Mxj-gly3tr_4jsa9TWC_vU1Hh20cbyB7R0KQ" />
-    <link rel="icon" href="data:," />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a63ff'/%3E%3Ctext x='32' y='44' font-family='Arial,sans-serif' font-size='36' font-weight='bold' fill='white' text-anchor='middle'%3EC%3C/text%3E%3C/svg%3E" />
     <title>Casino242500 | CASINO SITE'S</title>
     <meta name="description" content="CASINO SITE'S — all your favourite casino and betting sites in one place. Trusted links and fast access to slots, live casino and sports betting." />
     <link rel="canonical" href="https://casinofar.github.io/" />
@@ -138,7 +138,7 @@
         display: flex;
         flex-direction: column;
         gap: 16px;
-        max-height: min(calc(100dvh - var(--header-h, 226px) - 16px), calc(6 * 62px + 96px));
+        max-height: min(calc(100dvh - var(--header-h, 226px) - 16px + 18px), calc(6 * 62px + 96px + 34px));
         overflow-y: auto;
         padding: 8px 4px;
         margin: -8px -4px;
@@ -167,7 +167,7 @@
         word-break: break-word;
         cursor: pointer;
       }
-      .link-btn:active { filter: brightness(1.15); }
+      .link-btn { overflow: hidden; } .link-btn.long { font-size: 16px; } .link-btn:active { filter: brightness(1.15); }
       .link-btn.hidden { display: none; }
       .status-msg {
         text-align: center;
@@ -262,7 +262,7 @@
         var clearBtn = document.getElementById("clearBtn");
         var searchBtn = document.getElementById("searchBtn");
         var allLinks = [];
-        var loaded = false;
+        var loaded = false; var loading = false; function normalize(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
         function fitHeader() {
           main.style.paddingTop = (header.offsetHeight + 8) + "px";
           document.documentElement.style.setProperty("--header-h", (header.offsetHeight + 8) + "px");
@@ -271,7 +271,7 @@
         window.addEventListener("resize", fitHeader);
         window.addEventListener("orientationchange", fitHeader);
         function renderLinks(links) {
-          loaded = true;
+          loaded = true; loading = false;
           allLinks = Array.isArray(links) ? links : [];
           listEl.innerHTML = "";
           retryBtn.className = "retry-btn";
@@ -281,34 +281,34 @@
             noResultsMsg.className = "status-msg hidden";
             return;
           }
-          statusMsg.className = "status-msg hidden";
+          var renderable = allLinks.filter(function (it) { return it && it.url && /^https?:\/\//i.test(String(it.url).trim()); }); if (renderable.length === 0) { statusMsg.textContent = "No links yet."; statusMsg.className = "status-msg"; noResultsMsg.className = "status-msg hidden"; return; } statusMsg.className = "status-msg hidden";
           for (var i = 0; i < allLinks.length; i++) {
             var item = allLinks[i];
-            if (!item || !item.url) continue;
+            if (!item || !item.url || !/^https?:\/\//i.test(String(item.url).trim())) continue; var safeUrl = String(item.url).trim().replace(/^http:\/\//i, "https://"); var displayName = item.name || safeUrl;
             var a = document.createElement("a");
-            a.className = "link-btn";
-            a.href = item.url;
+            a.className = "link-btn" + (String(displayName).length > 18 ? " long" : ""); if (String(displayName).length > 18) a.setAttribute("data-long", "1");
+            a.href = safeUrl;
             a.target = "_blank";
             a.rel = "noopener noreferrer";
-            a.textContent = item.name || item.url;
-            a.setAttribute("data-name", (item.name || "").toLowerCase());
+            a.textContent = displayName;
+            a.setAttribute("data-name", normalize((item.name || "") + " " + safeUrl));
             listEl.appendChild(a);
           }
           applyFilter();
           fitHeader();
         }
         function applyFilter() {
-          var q = searchInput.value.trim().toLowerCase();
-          clearBtn.className = "clear-btn" + (q ? " visible" : "");
-          if (!loaded || allLinks.length === 0) return;
+          var rawQ = searchInput.value.trim(); var q = normalize(rawQ);
+          clearBtn.className = "clear-btn" + (rawQ ? " visible" : "");
+          if (!loaded || listEl.children.length === 0) { noResultsMsg.className = "status-msg hidden"; return; }
           var buttons = listEl.children;
           var visible = 0;
           for (var i = 0; i < buttons.length; i++) {
             var match = !q || buttons[i].getAttribute("data-name").indexOf(q) !== -1;
-            buttons[i].className = "link-btn" + (match ? "" : " hidden");
+            buttons[i].className = "link-btn" + (buttons[i].getAttribute("data-long") ? " long" : "") + (match ? "" : " hidden");
             if (match) visible++;
           }
-          noResultsMsg.className = "status-msg" + (visible === 0 ? "" : " hidden");
+          noResultsMsg.className = "status-msg" + (q && visible === 0 ? "" : " hidden");
         }
         searchInput.addEventListener("input", applyFilter);
         searchInput.addEventListener("keyup", applyFilter);
@@ -322,40 +322,40 @@
           searchInput.focus();
         });
         var loadTimer = null;
-        var jsonpDone = false;
+        var jsonpDone = false; var fetchStarted = false; var currentScript = null; function removeScript(s) { if (s && s.parentNode) s.parentNode.removeChild(s); }
         function loadError() {
-          if (loaded) return;
+          loading = false; if (loaded) return;
           statusMsg.textContent = "Could not load links. Check your internet and try again.";
           statusMsg.className = "status-msg";
           retryBtn.className = "retry-btn visible";
         }
         function loadViaFetch() {
-          if (loaded || !window.fetch) { if (!loaded) loadError(); return; }
+          if (loaded || fetchStarted) return; if (!window.fetch) { loadError(); return; } fetchStarted = true;
           fetch(BACKEND + "?t=" + Date.now())
             .then(function (r) { return r.json(); })
-            .then(function (data) { if (!loaded) renderLinks(data); })
+            .then(function (data) { if (!loaded) renderLinks(data); removeScript(currentScript); })
             .catch(function () { loadError(); });
         }
-        function loadLinks() {
+        function loadLinks() { if (loading) return; loading = true; fetchStarted = false;
           loaded = false;
           jsonpDone = false;
           statusMsg.innerHTML = '<span class="load-dots"><i></i><i></i><i></i></span>';
           statusMsg.className = "status-msg";
           retryBtn.className = "retry-btn";
           window.renderLinks = function (data) {
-            jsonpDone = true;
+            if (loaded) { removeScript(currentScript); return; } jsonpDone = true;
             if (loadTimer) { clearTimeout(loadTimer); loadTimer = null; }
-            renderLinks(data);
+            renderLinks(data); removeScript(currentScript);
           };
-          var script = document.createElement("script");
+          var script = document.createElement("script"); currentScript = script;
           script.src = BACKEND + "?callback=renderLinks&t=" + Date.now();
-          script.onerror = function () { loadViaFetch(); };
+          script.onload = function () { removeScript(script); }; script.onerror = function () { removeScript(script); loadViaFetch(); };
           document.body.appendChild(script);
           loadTimer = setTimeout(function () {
             if (!jsonpDone && !loaded) loadViaFetch();
-          }, 8000);
+          }, 3500);
         }
-        window.applyConfig = function (cfg) {   if (!cfg) return;   if (cfg.title) {     var titleEl = document.getElementById("siteTitle");     if (titleEl) titleEl.textContent = cfg.title;     if (cfg.title && cfg.title.indexOf("Casino242500") === -1) { document.title = "Casino242500 | " + cfg.title; }   }   if (cfg.tagline) {     var taglineEl = document.getElementById("siteTagline");     if (taglineEl) taglineEl.textContent = cfg.tagline;   }   if (cfg.bg && /^#[0-9a-fA-F]{6}$/.test(cfg.bg)) {     document.body.style.background = cfg.bg;     var siteHeader = document.querySelector(".site-header");     if (siteHeader) siteHeader.style.background = cfg.bg;     fitHeader();   } }; (function loadConfig() {   var configScript = document.createElement("script");   configScript.src = BACKEND + "?mode=config&callback=applyConfig&t=" + Date.now();   document.body.appendChild(configScript); })(); retryBtn.addEventListener("click", loadLinks);
+        window.applyConfig = function (cfg) {   if (!cfg) return;   if (cfg.title) {     var titleEl = document.getElementById("siteTitle");     if (titleEl) titleEl.textContent = cfg.title;     if (cfg.title && cfg.title.indexOf("Casino242500") === -1) { document.title = "Casino242500 | " + cfg.title; }   }   if (cfg.tagline) {     var taglineEl = document.getElementById("siteTagline");     if (taglineEl) taglineEl.textContent = cfg.tagline;   }   if (cfg.bg && /^#[0-9a-fA-F]{6}$/.test(cfg.bg)) {     document.body.style.background = cfg.bg;     var siteHeader = document.querySelector(".site-header");     if (siteHeader) siteHeader.style.background = cfg.bg;     fitHeader();   } }; (function loadConfig() {   var configScript = document.createElement("script");   configScript.src = BACKEND + "?mode=config&callback=applyConfig&t=" + Date.now();   configScript.onload = configScript.onerror = function () { if (configScript.parentNode) configScript.parentNode.removeChild(configScript); }; document.body.appendChild(configScript); })(); retryBtn.addEventListener("click", loadLinks);
         loadLinks();
       })();
     </script>
