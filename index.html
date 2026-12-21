@@ -289,7 +289,7 @@
             a.rel = "noopener noreferrer";
             a.textContent = displayName;
             a.setAttribute("data-name", normalize((item.name || "") + " " + safeUrl));
-            listEl.appendChild(a);
+            (function (name, url) { a.addEventListener("click", function () { try { fetch(BACKEND + "?mode=click&name=" + encodeURIComponent(name) + "&url=" + encodeURIComponent(url), { mode: "no-cors", keepalive: true }).catch(function () {}); } catch (e) {} }); })(displayName, safeUrl); listEl.appendChild(a);
           }
           applyFilter();
           fitHeader();
