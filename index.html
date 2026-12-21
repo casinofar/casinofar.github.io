@@ -369,5 +369,18 @@
                                                                               <p style="margin:0;">Casino and betting sites are for adults only. Please play responsibly, set your own limits, and only play if you are 18 or older and it is legal in your area. This page only collects links; all games, accounts and payments happen on the sites themselves.</p>
     </section>
     <footer style="text-align:center;font-size:12px;color:#888;padding:16px 0;">© CASINO SITE'S</footer>
-  </body>
+<style>.scroll-down-btn{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:90;width:54px;height:54px;border-radius:50%;border:none;padding:0;background:linear-gradient(180deg,#ff3355,#b30d22);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(179,13,34,.45),0 2px 8px rgba(0,0,0,.25);opacity:1;transition:opacity .35s ease,transform .35s ease;animation:scrollDownBounce 1.8s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+.scroll-down-btn::before,.scroll-down-btn::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(255,80,100,.7);pointer-events:none;animation:scrollDownPulse 2s ease-out infinite}
+.scroll-down-btn::after{animation-delay:1s}
+.scroll-down-btn svg{width:26px;height:26px;display:block}
+.scroll-down-btn.is-hidden{opacity:0;pointer-events:none;transform:translateX(-50%) scale(.8);animation:none}
+@keyframes scrollDownBounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(6px)}}
+@keyframes scrollDownPulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+@media (prefers-reduced-motion:reduce){.scroll-down-btn,.scroll-down-btn::before,.scroll-down-btn::after{animation:none;transition:none}}
+</style>
+<button type="button" class="scroll-down-btn" id="scrollDownBtn" aria-label="Scroll down"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M12 4v14m0 0l-6-6m6 6l6-6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<script>
+(function(){var btn=document.getElementById("scrollDownBtn");if(!btn)return;function update(){btn.classList.toggle("is-hidden",window.scrollY>80);}window.addEventListener("scroll",update,{passive:true});update();btn.addEventListener("click",function(){var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;window.scrollBy({top:Math.round(window.innerHeight*0.7),behavior:reduce?"auto":"smooth"});});})();
+</script>
+</body>
 </html>
